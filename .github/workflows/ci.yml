@@ -1,0 +1,48 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/ErdosWoods.Testes/ErdosWoods.Testes.csproj -c Release --nologo -v q --filter "Category!=Pesado"
+
+      - name: "Os numeros de Erdos-Woods ate 400"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- lista 400
+
+      - name: "O menor inicio de cada intervalo, contra a A059757"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- menores 46
+
+      - name: "Juiz: forca bruta no periodo ate k = 22"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz 22
+
+  pesado:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "Lista ate 1000 e juiz ate 24"
+        run: dotnet test testes/ErdosWoods.Testes/ErdosWoods.Testes.csproj -c Release --nologo -v q --filter "Category=Pesado"
